@@ -39,31 +39,20 @@ class Treeview(ttk.Treeview):
         self._configure_columns()
 
     def _configure_columns(self) -> None:
-        column_ids = [col_defn.name for col_defn in self.column_defs]
-        self["columns"] = column_ids[1:]
+        column_ids = [col.name for col in self.column_defs]
+        self["columns"] = column_ids
 
-        # Configure each column
-        first = True
-        for col_defn in self.column_defs:
-            if first:
-                self.column(
-                    "#0",
-                    width=col_defn.width,
-                    minwidth=col_defn.width,
-                    stretch=False,
-                    anchor="center",
-                )
-                self._heading("#0", col_defn.heading)
-                first = False
-                continue
+        last_index = len(self.column_defs) - 1
 
+        for index, col in enumerate(self.column_defs):
             self.column(
-                col_defn.name,
-                width=col_defn.width,
-                anchor=col_defn.anchor,
-                stretch=True,
+                col.name,
+                width=col.width,
+                minwidth=col.width,
+                stretch=(index == last_index),
+                anchor=col.anchor,
             )
-            self._heading(col_defn.name, col_defn.heading)
+            self.heading(col.name, text=col.heading)
 
     @property
     def columns(self) -> dict[int, str]:

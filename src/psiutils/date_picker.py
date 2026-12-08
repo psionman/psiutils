@@ -3,14 +3,14 @@ Implement DayPicker an TimePicker widgets for psiutils.
 """
 
 import tkinter as tk
-from dataclasses import dataclass
-from datetime import datetime, timedelta, time
+from datetime import datetime, time, timedelta
 from functools import partial
 from tkinter import ttk
 
 from tkcalendar import DateEntry
 
 from psiutils.text import Text
+from psiutils.widgets import clickable_widget
 
 txt = Text()
 
@@ -70,6 +70,8 @@ class DatePicker(tk.Frame):
         self._date_input = tk.StringVar(
             value=initial_date.strftime(DATE_FORMAT)
         )
+        # Trace
+        self._date_input.trace_add("write", self._date_changed)
 
         style = ttk.Style()
         style.configure(
@@ -100,6 +102,7 @@ class DatePicker(tk.Frame):
         column = 0
         self.date_picker = self._date_picker(frame, self._date_input)
         self.date_picker.grid(row=0, column=column, rowspan=2, sticky=tk.NS)
+        clickable_widget(self.date_picker)
 
         column += 1
         self.increment_button = ttk.Button(
@@ -137,14 +140,15 @@ class DatePicker(tk.Frame):
         Returns:
             DateEntry: A configured calendar date entry widget.
         """
-        return DateEntry(
+        date_entry = DateEntry(
             master,
             date_pattern=PICKER_DATE_PATTERN,
             year=self.date.year,
             month=self.date.month,
             day=self.date.day,
-            textvariable=textvariable,
+            textvariable=self._date_input,
         )
+        return date_entry
 
     @property
     def date(self) -> datetime:
@@ -154,6 +158,7 @@ class DatePicker(tk.Frame):
         Returns:
             datetime: The selected date parsed from the input field.
         """
+        print(f"Getting date: {self._date_input.get()}")
         day, month, year = map(int, self._date_input.get().split("/"))
         return datetime(year=int(year), month=int(month), day=int(day))
 
@@ -179,33 +184,10 @@ class DatePicker(tk.Frame):
         """
         new_date = self.date + timedelta(days=increment)
         textvariable.set(new_date.strftime(DATE_FORMAT))
+        self._date_changed()
 
-
-# @dataclass
-# class time:
-#     """
-#     Simple value object representing a time selection.
-
-#     Attributes:
-#         hour (int): Hour value (0-24).
-#         minute (int): Minute value (0-59).
-#         second (int): Second value (0-59).
-#     """
-
-#     hour: int = 0
-#     minute: int = 0
-#     second: int = 0
-
-#     def on(self, date: datetime) -> datetime:
-#         """Return a datetime by applying this time to the given date."""
-#         return datetime(
-#             year=date.year,
-#             month=date.month,
-#             day=date.day,
-#             hour=self.hour,
-#             minute=self.minute,
-#             second=self.second,
-#         )
+    def _date_changed(self, *args) -> None:
+        self.event_generate("<<DateChanged>>")
 
 
 DAY_START = time(0, 0, 0)
@@ -374,6 +356,7 @@ class TimePicker(tk.Frame):
             style="Increment.TButton",
         )
         self.increment_buttons[name].grid(row=0, column=column, padx=PAD)
+        clickable_widget(self.increment_buttons[name])
 
         self.decrement_buttons[name] = ttk.Button(
             frame,
