@@ -29,12 +29,18 @@ class TreeColumn:
 
 
 class Treeview(ttk.Treeview):
-    def __init__(self, master, column_defs: dict = None, **kwargs) -> None:
+    def __init__(
+        self, master, column_defs: dict = None, tags: dict = None, **kwargs
+    ) -> None:
         super().__init__(master, **kwargs)
         if not column_defs:
             column_defs = {}
         self.column_defs = column_defs
         self["show"] = "headings"
+
+        if tags:
+            for name, tag in tags.items():
+                self.tag_configure(name, foreground=tag[0], background=tag[1])
 
         self._configure_columns()
 
@@ -68,15 +74,19 @@ class Treeview(ttk.Treeview):
             command=lambda c=col_id: self._sort_columns(c, False),
         )
 
-    def populate(self, values: dict[tuple]) -> None:
+    def populate(self, values: dict[tuple], tags: list[str] = None) -> None:
         self.delete(*self.get_children())
+        if not tags:
+            tags = ["" for _ in values]
 
         if isinstance(values, list):
-            for item in values:
-                self.insert("", tk.END, values=item)
+            for item, tag in zip(values, tags, strict=True):
+                item_id = self.insert("", tk.END, values=item)
+                self.item(item_id, tags=tag)
         elif isinstance(values, dict):
-            for key, item in values.items():
-                self.insert("", tk.END, values=item, iid=key)
+            for index, (key, item) in enumerate(values.items()):
+                item_id = self.insert("", tk.END, values=item, iid=key)
+                self.item(item_id, tags=tags[index])
 
     def select_item(self, column: int | str, value: str) -> None:
         if isinstance(column, str):

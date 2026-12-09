@@ -1,8 +1,10 @@
 # Version  history for psiutils
 
+## Version 2.0.8 9 December 2026
+1. Add tags to treeview
+
 ## Version 2.0.7 8 December 2026
 1. Fix treeview columns
-2. Refresh projects on edit and build
 
 ## Version 2.0.6 30 November 2026
 1. Add date change event to date picker
