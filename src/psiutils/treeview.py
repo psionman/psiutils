@@ -38,9 +38,10 @@ class Treeview(ttk.Treeview):
         self.column_defs = column_defs
         self["show"] = "headings"
 
-        if tags:
-            for name, tag in tags.items():
-                self.tag_configure(name, foreground=tag[0], background=tag[1])
+        for name, tag in tags.items() if tags else {}:
+            self.tag_configure(
+                name, foreground=tag.foreground, background=tag.background
+            )
 
         self._configure_columns()
 

@@ -1,5 +1,8 @@
 # Version  history for psiutils
 
+## Version 2.0.9 9 December 2026
+1. Refactor tags
+
 ## Version 2.0.8 9 December 2026
 1. Add tags to treeview
 
