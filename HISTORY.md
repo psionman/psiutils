@@ -2,6 +2,7 @@
 
 ## Version 2.0.9 9 December 2026
 1. Refactor tags
+2. Add background to Tooltip
 
 ## Version 2.0.8 9 December 2026
 1. Add tags to treeview

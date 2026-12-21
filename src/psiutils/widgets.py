@@ -245,7 +245,7 @@ class Tooltip:
         self,
         widget,
         *,
-        bg="#FFFFEA",
+        background="#FFFFEA",
         pad=(5, 3, 5, 3),
         text="",
         textvariable=None,
@@ -261,27 +261,34 @@ class Tooltip:
         self.textvariable = textvariable
         self.widget.bind("<Enter>", self.onEnter)
         self.widget.bind("<Leave>", self.onLeave)
-        self.bg = bg
+        self.background = background
         self.pad = pad
         self.id = None
         self.tw = None
 
     def __repr__(self) -> str:
-        return f"Tooltip: {self.textvariable.get()}"
+        text = self.textvariable.get() if self.textvariable else self.text
+        return f"Tooltip: {text}"
 
     def onEnter(self, *args):
+        self.on_enter(*args)
+
+    def on_enter(self, *args):
         if not self.text:
             if not self.textvariable:
                 return
             if not self.textvariable.get():
                 return
         # Ensure text gets cleared in case the textvariable is empty
-        self.text = ""
-        if self.textvariable.get():
+        # self.text = ""
+        if self.textvariable and self.textvariable.get():
             self.text = self.textvariable.get()
         self.schedule()
 
     def onLeave(self, *args):
+        self.on_leave(*args)
+
+    def on_leave(self, *args):
         self.unschedule()
         self.hide()
 
@@ -337,7 +344,6 @@ class Tooltip:
 
             return x1, y1
 
-        bg = self.bg
         widget = self.widget
 
         # creates a toplevel window
@@ -346,13 +352,13 @@ class Tooltip:
         # Leaves only the label and removes the app window
         self.tw.wm_overrideredirect(True)
 
-        win = tk.Frame(self.tw, background=bg, borderwidth=0)
+        win = tk.Frame(self.tw, background=self.background, borderwidth=0)
         label = tk.Label(
             win,
             text=self.text,
             justify=tk.LEFT,
-            background=bg,
-            relief=tk.GROOVE,
+            background=self.background,
+            relief=tk.RAISED,
             borderwidth=3,
             wraplength=self.wrap_length,
         )
@@ -362,8 +368,7 @@ class Tooltip:
 
         x, y = tip_pos_calculator(widget, label)
 
-        self.tw.wm_geometry("+%d+%d" % (x, y + self.vertical_offset))
-        # self.tw.wm_geometry(f'{x}x{y}')
+        self.tw.wm_geometry(f"+{x}+{y + self.vertical_offset}")
 
     def hide(self):
         if tw := self.tw:
