@@ -253,124 +253,138 @@ class Tooltip:
         wrap_length=250,
         vertical_offset=0,
     ):
-        self.wait_time = wait_time  # in milliseconds
-        self.wrap_length = wrap_length  # in pixels
-        self.vertical_offset = vertical_offset
         self.widget = widget
-        self.text = text
-        self.textvariable = textvariable
-        self.widget.bind("<Enter>", self.onEnter)
-        self.widget.bind("<Leave>", self.onLeave)
         self.background = background
         self.pad = pad
+        self.text = text
+        self.textvariable = textvariable
+        self.wait_time = wait_time
+        self.wrap_length = wrap_length
+        self.vertical_offset = vertical_offset
+
         self.id = None
         self.tw = None
 
-    def __repr__(self) -> str:
-        text = self.textvariable.get() if self.textvariable else self.text
-        return f"Tooltip: {text}"
+        self.widget.bind("<Enter>", self.on_enter, add="+")
+        self.widget.bind("<Leave>", self.on_leave, add="+")
 
-    def onEnter(self, *args):
-        self.on_enter(*args)
+    def __repr__(self):
+        return f"Tooltip: {self._get_text()}"
+
+    def _get_text(self):
+        if self.textvariable is not None:
+            return self.textvariable.get()
+        return self.text
 
     def on_enter(self, *args):
-        if not self.text:
-            if not self.textvariable:
+        try:
+            if self.widget._state == tk.DISABLED:
                 return
-            if not self.textvariable.get():
-                return
-        # Ensure text gets cleared in case the textvariable is empty
-        # self.text = ""
-        if self.textvariable and self.textvariable.get():
-            self.text = self.textvariable.get()
-        self.schedule()
+        except tk.TclError:
+            pass
 
-    def onLeave(self, *args):
-        self.on_leave(*args)
+        if not self._get_text():
+            return
+
+        self.schedule()
 
     def on_leave(self, *args):
         self.unschedule()
-        self.hide()
+        self.widget.after_idle(self._check_pointer)
+
+    def _check_pointer(self):
+        if self.tw is None:
+            return
+
+        x, y = self.widget.winfo_pointerxy()
+        current = self.widget.winfo_containing(x, y)
+
+        if not self._inside_tooltip(current):
+            self.hide()
+
+    def _inside_tooltip(self, widget):
+        while widget is not None:
+            if widget == self.widget or widget == self.tw:
+                return True
+            widget = getattr(widget, "master", None)
+
+        return False
 
     def schedule(self):
         self.unschedule()
         self.id = self.widget.after(self.wait_time, self.show)
 
     def unschedule(self):
-        id_ = self.id
-        self.id = None
-        if id_:
-            self.widget.after_cancel(id_)
+        if self.id is not None:
+            try:
+                self.widget.after_cancel(self.id)
+            except tk.TclError:
+                pass
+            self.id = None
 
     def show(self):
-        if not self.text:
+        self.id = None
+
+        if self.tw is not None or not self._get_text():
             return
 
-        def tip_pos_calculator(
-            widget, label, *, tip_delta=(10, 5), pad=(5, 3, 5, 3)
-        ):
-            w = widget
-            s_width, s_height = w.winfo_screenwidth(), w.winfo_screenheight()
-            width, height = (
-                pad[0] + label.winfo_reqwidth() + pad[2],
-                pad[1] + label.winfo_reqheight() + pad[3],
-            )
+        self.text = self._get_text()
 
-            mouse_x, mouse_y = w.winfo_pointerxy()
-
-            x1, y1 = mouse_x + tip_delta[0], mouse_y + tip_delta[1]
-            x2, y2 = x1 + width, y1 + height
-
-            x_delta = x2 - s_width
-            if x_delta < 0:
-                x_delta = 0
-            y_delta = y2 - s_height
-            if y_delta < 0:
-                y_delta = 0
-
-            offscreen = (x_delta, y_delta) != (0, 0)
-
-            if offscreen:
-                if x_delta:
-                    x1 = mouse_x - tip_delta[0] - width
-
-                if y_delta:
-                    y1 = mouse_y - tip_delta[1] - height
-
-            offscreen_again = y1 < 0  # out on the top
-
-            if offscreen_again:
-                y1 = 0
-
-            return x1, y1
-
-        widget = self.widget
-
-        # creates a toplevel window
-        self.tw = tk.Toplevel(widget)
-
-        # Leaves only the label and removes the app window
+        self.tw = tk.Toplevel(self.widget)
         self.tw.wm_overrideredirect(True)
+        self.tw.bind("<Leave>", self._on_tooltip_leave)
 
-        win = tk.Frame(self.tw, background=self.background, borderwidth=0)
+        frame = tk.Frame(
+            self.tw,
+            background=self.background,
+            highlightthickness=1,
+            highlightbackground="#b0b0b0",
+            borderwidth=0,
+        )
+
         label = tk.Label(
-            win,
+            frame,
             text=self.text,
             justify=tk.LEFT,
             background=self.background,
-            relief=tk.RAISED,
-            borderwidth=3,
+            foreground="#505050",
+            relief=tk.FLAT,
+            borderwidth=0,
+            padx=6,
+            pady=3,
             wraplength=self.wrap_length,
         )
 
-        label.grid(sticky=tk.NSEW)
-        win.grid()
+        label.grid()
+        frame.grid()
 
-        x, y = tip_pos_calculator(widget, label)
+        self.tw.update_idletasks()
 
-        self.tw.wm_geometry(f"+{x}+{y + self.vertical_offset}")
+        x, y = self.widget.winfo_pointerxy()
+
+        width = self.tw.winfo_reqwidth()
+        height = self.tw.winfo_reqheight()
+
+        screen_width = self.widget.winfo_screenwidth()
+        screen_height = self.widget.winfo_screenheight()
+
+        x += 10
+        y += 5
+
+        if x + width > screen_width:
+            x -= width + 20
+
+        if y + height > screen_height:
+            y -= height + 10
+
+        self.tw.wm_geometry(f"+{max(0, x)}+{max(0, y + self.vertical_offset)}")
+
+    def _on_tooltip_leave(self, event):
+        self.widget.after_idle(self._check_pointer)
 
     def hide(self):
-        if tw := self.tw:
-            tw.destroy()
-        self.tw = None
+        self.unschedule()
+
+        if self.tw is not None:
+            self.tw.destroy()
+            self.tw = None

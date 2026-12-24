@@ -1,5 +1,8 @@
 # Version  history for psiutils
 
+## Version 2.0.10 22 December 2026
+1. Improve tooltip
+
 ## Version 2.0.9 9 December 2026
 1. Refactor tags
 2. Add background to Tooltip

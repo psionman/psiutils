@@ -75,18 +75,23 @@ class Treeview(ttk.Treeview):
             command=lambda c=col_id: self._sort_columns(c, False),
         )
 
-    def populate(self, values: dict[tuple], tags: list[str] = None) -> None:
+    def populate(
+        self, values: dict[tuple], keyindex: int = -1, tags: list[str] = None
+    ) -> None:
         self.delete(*self.get_children())
         if not tags:
             tags = ["" for _ in values]
 
         if isinstance(values, list):
-            for item, tag in zip(values, tags, strict=True):
-                item_id = self.insert("", tk.END, values=item)
+            for count, (item, tag) in enumerate(
+                zip(values, tags, strict=True)
+            ):
+                key = item[keyindex] if keyindex >= 0 else f"item_{count}"
+                item_id = self.insert("", tk.END, iid=key, values=item)
                 self.item(item_id, tags=tag)
         elif isinstance(values, dict):
             for index, (key, item) in enumerate(values.items()):
-                item_id = self.insert("", tk.END, values=item, iid=key)
+                item_id = self.insert(key, tk.END, values=item)
                 self.item(item_id, tags=tags[index])
 
     def select_item(self, column: int | str, value: str) -> None:
