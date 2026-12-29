@@ -65,6 +65,7 @@ class Menu(tk.Menu):
         for menu_item in self.menu_items:
             if menu_item.tag:
                 self.tagged_menu_items[menu_item.tag] = menu_item
+        self.items = self.tagged_menu_items
 
     def get_menu_item(self, tag: str) -> MenuItem:
         if tag in self.tagged_menu_items:

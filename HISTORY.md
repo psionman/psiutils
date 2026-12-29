@@ -1,5 +1,8 @@
 # Version  history for psiutils
 
+## Version 2.0.11 29 December 2026
+1. Add items property to Menu
+
 ## Version 2.0.10 22 December 2026
 1. Improve tooltip
 
