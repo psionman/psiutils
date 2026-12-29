@@ -1,6 +1,6 @@
 [project]
 name = "psiutils"
-version = "2.0.11"
+version = "2.0.12"
 description = "Utilities used in Tkinter applications"
 authors = [
     { name = "Jeff", email = "<jeffwatkins2000@gmail.com>" },

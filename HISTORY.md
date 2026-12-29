@@ -1,5 +1,8 @@
 # Version  history for psiutils
 
+## Version 2.0.12 - 29 December 2026
+1. Add TOML & JSON file types
+
 ## Version 2.0.11 29 December 2026
 1. Add items property to Menu
 
@@ -473,4 +476,5 @@
 ## Version 0.1.0 - 7 October 2024
 
 1. Initial version
+
 

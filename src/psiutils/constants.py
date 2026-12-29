@@ -36,6 +36,8 @@ class FileTypes(Enum):
     TXT = TXT_FILE_TYPES
     XML = XML_FILE_TYPES
     XLS = ("xlsx files", "*.xlsx"), ("All files", "*.*")
+    TOML = ("toml files", "*.toml"), ("All files", "*.*")
+    JSON = ("json files", "*.json"), ("All files", "*.*")
 
 
 class Pad:
